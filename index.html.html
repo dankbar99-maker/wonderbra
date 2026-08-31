@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WONDER OPEN HOUSE | 원더브라 공식몰</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Noto Sans KR (Light, Regular, Medium, Bold) -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+                        serif: ['"Playfair Display"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #FFFFFF;
+            color: #111111;
+        }
+        .serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        .toast-msg {
+            animation: fadeInOut 2.5s ease-in-out forwards;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateY(20px); }
+            15% { opacity: 1; transform: translateY(0); }
+            85% { opacity: 1; transform: translateY(0); }
+            100% { opacity: 0; transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-white text-stone-900 antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Top Announcement Bar -->
+    <div id="topBanner" class="bg-stone-900 text-white text-[11px] sm:text-xs py-2 px-4 flex justify-between items-center border-b border-stone-800">
+        <div class="flex-1 text-center truncate px-2 font-light">
+            <span class="bg-red-600 text-white px-2 py-0.5 text-[9px] font-bold mr-2 uppercase tracking-wide inline-block">DTC EXCLUSIVE</span>
+            <span>에이블리·지그재그 고객 전용 초대장 <strong class="underline cursor-pointer text-amber-300 font-mono tracking-wider ml-1" onclick="applyMainInvitationCode()">[WELCOME2030]</strong> 입력 시 웰컴 팩 즉시 지급!</span>
+        </div>
+        <button onclick="closeTopBanner()" class="text-stone-400 hover:text-white text-xs pl-2"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Main Navigation Header (Centered Logo & Thin Gothic Nav) -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-stone-200">
+        <!-- Top Header Row: 3-Column Grid for Perfect Centering -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 grid grid-cols-3 items-center">
+            
+            <!-- Left: Compact Minimalist Search Bar -->
+            <div class="flex items-center">
+                <div class="relative w-full max-w-[170px] hidden sm:block">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-stone-400 text-xs"></i>
+                    <input type="text" placeholder="검색어 입력" class="w-full pl-8 pr-3 py-1.5 text-xs font-light bg-stone-100 border border-transparent rounded-full focus:outline-none focus:border-stone-400 focus:bg-white transition-all text-stone-800 placeholder-stone-400">
+                </div>
+                <button class="sm:hidden text-stone-800 text-lg p-1.5"><i class="fa-solid fa-magnifying-glass"></i></button>
+            </div>
+
+            <!-- Center: Perfectly Centered Brand Logo -->
+            <div class="text-center">
+                <a href="#" class="inline-block">
+                    <span class="serif-title text-2xl sm:text-3xl font-bold tracking-tight text-stone-900 uppercase">WonderBra<span class="text-xs font-normal align-top">®</span></span>
+                </a>
+            </div>
+
+            <!-- Right: User Account & Cart Icons -->
+            <div class="flex items-center space-x-3 sm:space-x-4 justify-end">
+                <button onclick="showToast('입주 고객 로그인 페이지로 이동합니다.')" class="text-stone-800 hover:text-red-600 text-base p-1.5 transition-colors" title="마이페이지">
+                    <i class="fa-regular fa-user"></i>
+                </button>
+                <button onclick="showToast('장바구니 확인 (0개)')" class="relative text-stone-800 hover:text-red-600 text-base p-1.5 transition-colors" title="장바구니">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span id="cartCountBadge" class="absolute -top-1 -right-1 bg-red-600 text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center hidden">0</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom Header Row: Category Navigation Menu (Thin Gothic Font) -->
+        <div class="border-t border-stone-100 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-center overflow-x-auto no-scrollbar py-2.5">
+                <nav class="flex space-x-6 sm:space-x-10 text-xs sm:text-sm font-light tracking-tight whitespace-nowrap text-stone-700">
+                    <a href="#welcome" class="text-red-600 font-medium relative flex items-center gap-1 hover:text-red-700 transition-colors">
+                        <span>8월 신상 기획전</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span>
+                    </a>
+                    <a href="#carousel" class="hover:text-stone-900 hover:font-normal transition-colors">베스트</a>
+                    <a href="#lookbook" class="hover:text-stone-900 hover:font-normal transition-colors">언더웨어</a>
+                    <a href="#lookbook" class="hover:text-stone-900 hover:font-normal transition-colors">홈웨어</a>
+                    <a href="#welcome" class="hover:text-stone-900 hover:font-normal transition-colors">프리미엄관</a>
+                    <a href="#reviews" class="hover:text-stone-900 hover:font-normal transition-colors">실시간 리뷰</a>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero / Welcome Section -->
+    <section id="welcome" class="relative bg-stone-50 py-8 sm:py-10 border-b border-stone-200">
+        <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-3.5">
+            
+            <div class="inline-flex items-center gap-2 bg-stone-900 text-white px-2.5 py-0.5 text-[10px] font-medium tracking-wider uppercase">
+                <span class="w-1.5 h-1.5 rounded-full bg-red-500 animate-ping"></span>
+                <span>D2C Exclusive Pass</span>
+            </div>
+
+            <div class="space-y-1">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight leading-tight">
+                    ELEVATE YOUR FIT <span class="serif-title italic font-normal text-red-600">Wonder Open House</span>
+                </h1>
+                <p class="text-stone-600 text-xs leading-relaxed max-w-xl mx-auto font-light">
+                    에이블리·지그재그 시크릿 팝업 고객님만을 위한 프라이빗 라이프스타일 룸.<br class="hidden sm:inline">
+                    원더브라 80년 기술력이 선사하는 압도적 실루엣을 경험하세요.
+                </p>
+            </div>
+
+            <!-- Invitation Code Input Box (Hero Centerpiece - Compact) -->
+            <div class="bg-white p-3.5 sm:p-4 border border-stone-200 space-y-2 max-w-md mx-auto shadow-sm">
+                <div class="flex items-center justify-between text-xs">
+                    <label class="font-medium text-stone-900 flex items-center gap-1.5 text-[11px]">
+                        <i class="fa-solid fa-key text-red-600"></i>
+                        <span>패키지 QR 또는 초대장 코드 입력</span>
+                    </label>
+                    <span class="text-[10px] font-mono text-stone-400">코드: WELCOME2030</span>
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="mainInviteInput" value="WELCOME2030" placeholder="초대장 코드를 입력하세요" class="flex-1 text-xs font-mono font-bold tracking-wider px-3 py-2 bg-stone-50 border border-stone-300 focus:outline-none focus:border-stone-900 focus:bg-white transition-all uppercase">
+                    <button onclick="applyMainInvitationCode()" class="bg-stone-900 hover:bg-stone-800 text-white font-medium px-4 py-2 text-xs transition-all whitespace-nowrap shadow-sm">
+                        입주 웰컴 팩 받기
+                    </button>
+                </div>
+                <div id="welcomePackStatus" class="text-[10px] text-emerald-700 font-medium flex items-center justify-center gap-1.5 pt-0.5">
+                    <i class="fa-solid fa-circle-check"></i>
+                    <span>[입주 웰컴 팩] 적용 시 20% 할인 + 무료배송 + 세탁망 증정</span>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- TOP 10 Exclusive Collection Carousel Section -->
+    <section id="carousel" class="py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-stone-200">
+        <div class="mb-6">
+            <span class="text-red-600 text-xs font-bold uppercase tracking-wider block mb-1">D2C Exclusive Collection</span>
+            <h2 class="text-xl sm:text-2xl font-bold text-stone-900">오픈하우스 단독 컬렉션 TOP 10</h2>
+            <p class="text-xs text-stone-500 font-light mt-0.5">에이블리·지그재그에는 없는 데님, 홀터넥, 유니크 컬러 라인업</p>
+        </div>
+
+        <!-- Carousel Container with Right Overlay Navigation Button Only -->
+        <div class="relative group">
+
+            <!-- Product Horizontal Scroll Track (Gap-0, Sharp Corners) -->
+            <div id="productCarousel" class="flex overflow-x-auto scroll-smooth no-scrollbar gap-0 border border-stone-200 divide-x divide-stone-200">
+                
+                <!-- Product Card 1 -->
+                <div class="min-w-[240px] max-w-[240px] sm:min-w-[280px] sm:max-w-[280px] bg-white flex-shrink-0 group/card">
+                    <div class="relative h-72 sm:h-80 bg-stone-100 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 bg-stone-900 text-white text-[9px] font-bold px-2 py-1 uppercase">단독컬러</span>
+                        <button onclick="addToCart(1)" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-stone-800 flex items-center justify-center shadow border border-stone-200 hover:bg-red-600 hover:text-white transition-all">
+                            <i class="fa-solid fa-bag-shopping text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-1 bg-white">
+                        <span class="text-[10px] text-stone-400 font-medium block">원더브라 공식몰</span>
+                        <h4 class="text-xs font-bold text-stone-800 truncate">스킨 스무스 레이어드 브라탑</h4>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <span class="text-red-600 font-extrabold text-xs">30%</span>
+                            <span class="text-stone-900 font-bold text-xs">19,900원</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 2 -->
+                <div class="min-w-[240px] max-w-[240px] sm:min-w-[280px] sm:max-w-[280px] bg-white flex-shrink-0 group/card">
+                    <div class="relative h-72 sm:h-80 bg-stone-100 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 bg-red-600 text-white text-[9px] font-bold px-2 py-1 uppercase">자사몰 단독</span>
+                        <button onclick="addToCart(2)" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-stone-800 flex items-center justify-center shadow border border-stone-200 hover:bg-red-600 hover:text-white transition-all">
+                            <i class="fa-solid fa-bag-shopping text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-1 bg-white">
+                        <span class="text-[10px] text-stone-400 font-medium block">원더브라 공식몰</span>
+                        <h4 class="text-xs font-bold text-stone-800 truncate">데님 바이브 노와이어 탑</h4>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <span class="text-red-600 font-extrabold text-xs">25%</span>
+                            <span class="text-stone-900 font-bold text-xs">24,900원</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 3 -->
+                <div class="min-w-[240px] max-w-[240px] sm:min-w-[280px] sm:max-w-[280px] bg-white flex-shrink-0 group/card">
+                    <div class="relative h-72 sm:h-80 bg-stone-100 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 bg-stone-900 text-white text-[9px] font-bold px-2 py-1 uppercase">BEST</span>
+                        <button onclick="addToCart(3)" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-stone-800 flex items-center justify-center shadow border border-stone-200 hover:bg-red-600 hover:text-white transition-all">
+                            <i class="fa-solid fa-bag-shopping text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-1 bg-white">
+                        <span class="text-[10px] text-stone-400 font-medium block">원더브라 공식몰</span>
+                        <h4 class="text-xs font-bold text-stone-800 truncate">홀터 크롭 캡나시 브라탑</h4>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <span class="text-red-600 font-extrabold text-xs">28%</span>
+                            <span class="text-stone-900 font-bold text-xs">21,900원</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 4 -->
+                <div class="min-w-[240px] max-w-[240px] sm:min-w-[280px] sm:max-w-[280px] bg-white flex-shrink-0 group/card">
+                    <div class="relative h-72 sm:h-80 bg-stone-100 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 bg-amber-600 text-white text-[9px] font-bold px-2 py-1 uppercase">NEW</span>
+                        <button onclick="addToCart(4)" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-stone-800 flex items-center justify-center shadow border border-stone-200 hover:bg-red-600 hover:text-white transition-all">
+                            <i class="fa-solid fa-bag-shopping text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-1 bg-white">
+                        <span class="text-[10px] text-stone-400 font-medium block">원더브라 공식몰</span>
+                        <h4 class="text-xs font-bold text-stone-800 truncate">에어리 노와이어 브라 세트</h4>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <span class="text-red-600 font-extrabold text-xs">35%</span>
+                            <span class="text-stone-900 font-bold text-xs">32,900원</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Product Card 5 -->
+                <div class="min-w-[240px] max-w-[240px] sm:min-w-[280px] sm:max-w-[280px] bg-white flex-shrink-0 group/card">
+                    <div class="relative h-72 sm:h-80 bg-stone-100 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-300">
+                        <span class="absolute top-3 left-3 bg-red-600 text-white text-[9px] font-bold px-2 py-1 uppercase">풀세트</span>
+                        <button onclick="addToCart(5)" class="absolute bottom-3 right-3 w-9 h-9 rounded-full bg-white text-stone-800 flex items-center justify-center shadow border border-stone-200 hover:bg-red-600 hover:text-white transition-all">
+                            <i class="fa-solid fa-bag-shopping text-xs"></i>
+                        </button>
+                    </div>
+                    <div class="p-4 space-y-1 bg-white">
+                        <span class="text-[10px] text-stone-400 font-medium block">원더브라 공식몰</span>
+                        <h4 class="text-xs font-bold text-stone-800 truncate">원더 로즈골드 캡나시 2PACK</h4>
+                        <div class="flex items-center gap-1.5 pt-1">
+                            <span class="text-red-600 font-extrabold text-xs">40%</span>
+                            <span class="text-stone-900 font-bold text-xs">38,900원</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Arrow Button Only (Placed on the right edge) -->
+            <button onclick="scrollProductCarousel(1)" class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 bg-white/95 text-stone-900 border border-stone-300 flex items-center justify-center shadow-lg hover:bg-stone-900 hover:text-white transition-all">
+                <i class="fa-solid fa-chevron-right text-sm"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Interactive TPO Lookbook Section (Without Arrows on Image) -->
+    <section id="lookbook" class="py-12 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-8 space-y-1.5">
+            <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">상황별 라이프스타일 룩북 갤러리</h2>
+            <p class="text-stone-500 text-xs sm:text-sm font-light">각 TPO에 맞춰 준비된 10가지 화보컷이 자동으로 슬라이드됩니다</p>
+        </div>
+
+        <!-- TPO Selection Tabs -->
+        <div class="flex justify-center mb-6">
+            <div class="bg-stone-100 p-1 flex space-x-1 text-xs font-medium max-w-xl w-full border border-stone-200">
+                <button onclick="switchTPO('date')" id="tab-date" class="tpo-tab flex-1 py-2.5 transition-all font-bold bg-white text-stone-900 shadow-sm">
+                    <i class="fa-solid fa-mug-hot mr-1 text-red-600"></i>카페 / 데이트
+                </button>
+                <button onclick="switchTPO('vacation')" id="tab-vacation" class="tpo-tab flex-1 py-2.5 transition-all text-stone-600 hover:text-stone-900">
+                    <i class="fa-solid fa-plane mr-1 text-red-600"></i>휴가지 / 여행
+                </button>
+                <button onclick="switchTPO('festival')" id="tab-festival" class="tpo-tab flex-1 py-2.5 transition-all text-stone-600 hover:text-stone-900">
+                    <i class="fa-solid fa-music mr-1 text-red-600"></i>페스티벌 & 파티
+                </button>
+            </div>
+        </div>
+
+        <!-- TPO Main Display Container -->
+        <div class="bg-white border border-stone-200 p-4 sm:p-6 space-y-4">
+            
+            <!-- Slideshow Visual Box (Arrows removed completely) -->
+            <div class="relative h-80 sm:h-[420px] bg-stone-100 overflow-hidden border border-stone-200 group">
+                <img id="tpoSlideshowImg" src="" alt="TPO Pictorial" class="w-full h-full object-cover transition-all duration-700">
+                
+                <div class="absolute bottom-3 right-3 bg-stone-900/80 text-white px-3 py-1 text-[10px] font-mono tracking-wider">
+                    <span id="tpoSlideCounter">01 / 10</span>
+                </div>
+            </div>
+
+            <!-- Dots Indicator Track -->
+            <div id="tpoDotsTrack" class="flex items-center justify-center space-x-1.5 py-1"></div>
+
+            <!-- SINGLE LINE Product Information Bar (All details in ONE line) -->
+            <div id="singleLineProductBar" class="bg-stone-50 border border-stone-200 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                <!-- Content dynamically populated by switchTPO JS -->
+            </div>
+
+        </div>
+    </section>
+
+    <!-- Purchaser Real Fit Reviews Section with Enlarged Cards -->
+    <section id="reviews" class="py-12 md:py-16 bg-stone-50 border-t border-stone-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div class="text-center max-w-2xl mx-auto space-y-1.5">
+                <span class="text-red-600 text-xs font-bold uppercase tracking-widest font-mono">REAL REVIEW</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-stone-900">실제 입주자 핏 리뷰</h2>
+                <p class="text-stone-500 text-xs sm:text-sm font-light">"상체 라인을 깔끔하게 잡아주는 한 끗 차이 핏" - 실구매자 후기</p>
+            </div>
+
+            <!-- Review Cards Grid (Enlarged Card Size Layout) -->
+            <div id="reviewsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+                <!-- Review cards injected by renderReviewPage() -->
+            </div>
+
+            <!-- Pagination Bar (1 to 10) -->
+            <div class="flex items-center justify-center space-x-1 sm:space-x-2 pt-4">
+                <button onclick="changeReviewPage(currentReviewPage - 1)" class="w-8 h-8 flex items-center justify-center border border-stone-300 bg-white text-stone-600 hover:bg-stone-900 hover:text-white transition-all text-xs">
+                    <i class="fa-solid fa-angle-left"></i>
+                </button>
+
+                <!-- Page numbers 1 through 10 -->
+                <div id="paginationButtons" class="flex items-center space-x-1">
+                    <!-- Dynamically generated 1 ~ 10 buttons -->
+                </div>
+
+                <button onclick="changeReviewPage(currentReviewPage + 1)" class="w-8 h-8 flex items-center justify-center border border-stone-300 bg-white text-stone-600 hover:bg-stone-900 hover:text-white transition-all text-xs">
+                    <i class="fa-solid fa-angle-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Retargeting & VIP Benefit Section -->
+    <section class="py-12 bg-stone-900 text-white border-t border-stone-800">
+        <div class="max-w-5xl mx-auto px-4 text-center space-y-4">
+            <span class="text-red-500 text-xs font-mono tracking-widest uppercase font-bold">PLATFORM VISITOR VIP BENEFIT</span>
+            <h2 class="text-xl md:text-3xl font-extrabold tracking-tight leading-snug">
+                에이블리·지그재그에서 오셨나요? 단독 입주 혜택을 놓치지 마세요.
+            </h2>
+            <p class="text-stone-300 text-xs sm:text-sm max-w-2xl mx-auto font-light leading-relaxed">
+                오픈하우스 입주 회원 등록 시 <strong class="text-amber-300">20% 할인 쿠폰 + 무료 배송 + 전용 세탁망</strong> 지급!<br class="hidden sm:inline">
+                구매 14일 후 만족도 조사 참여 시 신제품 선오픈 혜택까지 드립니다.
+            </p>
+            <div class="pt-2">
+                <button onclick="applyMainInvitationCode()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-8 py-3.5 text-xs shadow-lg transition-all">
+                    지금 20% 입주 혜택 받기
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // TPO Data Definition
+        const tpoDataNew = {
+            date: {
+                images: [
+                    "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=80"
+                ],
+                recommendedProduct: "스킨 스무스 레이어드 브라탑",
+                productId: 1,
+                price: 19900
+            },
+            vacation: {
+                images: [
+                    "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1473496169904-658ba7c44d8a?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1510414842594-a61c69b5ae57?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1506929562872-bb421503ef21?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1476514525535-ce74f45814d3?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1502082553048-f009c37129b9?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1469854523086-cc02fe5d8800?auto=format&fit=crop&w=900&q=80"
+                ],
+                recommendedProduct: "데님 바이브 노와이어 탑",
+                productId: 2,
+                price: 24900
+            },
+            festival: {
+                images: [
+                    "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?auto=format&fit=crop&w=900&q=80",
+                    "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=900&q=80"
+                ],
+                recommendedProduct: "홀터 크롭 캡나시 브라탑",
+                productId: 3,
+                price: 21900
+            }
+        };
+
+        // Review Data Generator for 10 Pages (40 total authentic reviews)
+        const reviewsDatabase = [
+            // Page 1
+            [
+                { tag: "카페/데이트 룩", name: "구매자 민영님 (20대)", text: "속옷 끈 보일까 신경 쓰지 않는 주말 자켓 속 가장 깔끔한 한 끗! 넥라인 들뜸 전혀 없어요.", img: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=300&q=80" },
+                { tag: "휴가지/여행 룩", name: "구매자 지수님 (20대)", text: "여행지 바람에도 신경 쓰이지 않는 실루엣. 린넨 셔츠 풀어서 입어도 당당하고 편해요.", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80" },
+                { tag: "페스티벌 룩", name: "구매자 서연님 (30대)", text: "시스루 셔츠 안에 이만큼 잘 맞는 이너는 처음! 격한 움직임에도 밀림이 전혀 없습니다.", img: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?auto=format&fit=crop&w=300&q=80" },
+                { tag: "데일리 나들이", name: "구매자 유진님 (20대)", text: "노와이어인데 처짐 없이 윗볼륨을 확실하게 채워줘서 자켓 핏이 확실히 살아나요.", img: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=300&q=80" }
+            ],
+            // Page 2
+            [
+                { tag: "오피스/출근 룩", name: "구매자 현아님 (30대)", text: "셔츠 버튼 사이 들뜸 없이 완벽 커버! 하루 종일 사무실에 앉아있어도 답답함 0%입니다.", img: "https://images.unsplash.com/photo-1485230895905-ec40ba36b9bc?auto=format&fit=crop&w=300&q=80" },
+                { tag: "주말 데이트", name: "구매자 하은님 (20대)", text: "스퀘어 넥 원피스 이너로 최고. 쇄골 라인이 깔끔하게 드러나서 친구들도 어디 거냐고 물어봐요.", img: "https://images.unsplash.com/photo-1469334031218-e382a71b716b?auto=format&fit=crop&w=300&q=80" },
+                { tag: "공항 패션", name: "구매자 수빈님 (20대)", text: "장시간 비행 시 입으려고 샀는데 착용감 안 입은 것처럼 대박... 세탁 후 변형도 전혀 없네요.", img: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=300&q=80" },
+                { tag: "캐주얼 룩", name: "구매자 윤아님 (30대)", text: "볼레로 가디건 아래 슬쩍 보이는 밴딩 라인이 너무 세련됐어요. 컬러별로 소장 중!", img: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?auto=format&fit=crop&w=300&q=80" }
+            ],
+            // Page 3
+            [
+                { tag: "리조트/스파", name: "구매자 채원님 (20대)", text: "호캉스 야외 수영장 가운 안에 입기 최고. 물에 살짝 젖어도 비침 걱정 없습니다.", img: "https://images.unsplash.com/photo-1502716119720-b23a93e5fe1b?auto=format&fit=crop&w=300&q=80" },
+                { tag: "미니멀 데이트", name: "구매자 은지님 (20대)", text: "원더브라 몰드 패드 기술력 어디 안 가네요. 가슴 들뜸 없이 모양 예쁘게 잡아줍니다.", img: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&w=300&q=80" },
+                { tag: "캠핑/아웃도어", name: "구매자 예린님 (30대 font)", text: "활동성 많은 캠핑 때 입었는데 땀 흡수도 잘 되고 끈 흘러내림이 전혀 없어서 편해요.", img: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=300&q=80" },
+                { tag: "피트니스/요가", name: "구매자 소희님 (20대)", text: "가벼운 스트레칭이나 요가 때 스포츠브라 대용으로 입는데 압박감 없이 딱 좋습니다.", img: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=300&q=80" }
+            ],
+            // Page 4 ~ 10 auto-populated with diverse tags for dynamic paging test
+            ...Array.from({ length: 7 }, (_, i) => [
+                { tag: "데일리 베스트", name: `구매자 지원님 (${(i % 2 === 0 ? 20 : 30)}대)`, text: `원더브라 공식몰 단독 입주 쿠폰 받아서 구매했어요! 만족도 1000%입니다. (${i + 4}페이지)`, img: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=300&q=80" },
+                { tag: "자사몰 단독", name: `구매자 다은님 (${(i % 2 === 0 ? 30 : 20)}대)`, text: "지그재그에서 보고 왔는데 자사몰 혜택이 훨씬 좋네요. 세탁망 사은품도 마음에 들어요.", img: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=300&q=80" },
+                { tag: "컬렉션 추천", name: `구매자 아린님 (${(i % 2 === 0 ? 20 : 30)}대)`, text: "원단 촉감이 정말 부드럽고 가슴 보정력이 예술입니다. 친구들에게도 다 추천했어요!", img: "https://images.unsplash.com/photo-1492633423870-43d1cd2775eb?auto=format&fit=crop&w=300&q=80" },
+                { tag: "핏 보정 베스트", name: `구매자 은비님 (${(i % 2 === 0 ? 30 : 20)}대)`, text: "등살 커버까지 완벽하게 되어서 가디건 단독으로 입어도 부담스럽지 않아서 참 좋아요.", img: "https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=300&q=80" }
+            ])
+        ];
+
+        let currentTPOKey = 'date';
+        let currentImageIndex = 0;
+        let slideshowInterval = null;
+        let currentReviewPage = 1;
+
+        // TPO Switcher
+        function switchTPO(key) {
+            currentTPOKey = key;
+            currentImageIndex = 0;
+            const data = tpoDataNew[key];
+
+            // Tab styling active toggle
+            document.querySelectorAll('.tpo-tab').forEach(btn => {
+                btn.className = "tpo-tab flex-1 py-2.5 transition-all text-stone-600 hover:text-stone-900 font-normal";
+            });
+            document.getElementById(`tab-${key}`).className = "tpo-tab flex-1 py-2.5 transition-all font-bold bg-white text-stone-900 shadow-sm border border-stone-200";
+
+            // Generate Dots
+            const dotsTrack = document.getElementById('tpoDotsTrack');
+            dotsTrack.innerHTML = '';
+            data.images.forEach((_, idx) => {
+                dotsTrack.innerHTML += `
+                    <button onclick="jumpToSlide(${idx})" id="tpoDot-${idx}" class="w-2 h-2 rounded-full transition-all ${idx === 0 ? 'bg-red-600 w-5' : 'bg-stone-300 hover:bg-stone-400'}"></button>
+                `;
+            });
+
+            // Single Line Product Information Bar Rendering (ONE SINGLE LINE GUARANTEED)
+            const bar = document.getElementById('singleLineProductBar');
+            bar.innerHTML = `
+                <div class="flex items-center gap-2 truncate flex-1">
+                    <span class="bg-stone-900 text-white text-[10px] font-mono px-2 py-0.5 uppercase tracking-wider flex-shrink-0">Lookbook Matching Product</span>
+                    <span class="font-bold text-stone-900 truncate">${data.recommendedProduct}</span>
+                    <span class="text-stone-300">|</span>
+                    <span class="text-red-600 font-extrabold flex-shrink-0">${data.price.toLocaleString()}원</span>
+                </div>
+                <button onclick="addToCart(${data.productId})" class="bg-stone-900 hover:bg-stone-800 text-white font-medium px-4 py-2 text-xs transition-all flex items-center gap-1.5 flex-shrink-0 shadow-sm">
+                    <i class="fa-solid fa-bag-shopping text-xs"></i>
+                    <span>화보 속 아이템 장바구니 담기</span>
+                </button>
+            `;
+
+            updateSlideUI();
+
+            // Auto slideshow loop every 2.5s
+            if (slideshowInterval) clearInterval(slideshowInterval);
+            slideshowInterval = setInterval(autoAdvanceLookbook, 2500);
+        }
+
+        function jumpToSlide(index) {
+            currentImageIndex = index;
+            updateSlideUI();
+        }
+
+        function nextSlide() {
+            const data = tpoDataNew[currentTPOKey];
+            if (!data) return;
+            currentImageIndex = (currentImageIndex + 1) % data.images.length;
+            updateSlideUI();
+        }
+
+        function prevSlide() {
+            const data = tpoDataNew[currentTPOKey];
+            if (!data) return;
+            currentImageIndex = (currentImageIndex - 1 + data.images.length) % data.images.length;
+            updateSlideUI();
+        }
+
+        function autoAdvanceLookbook() {
+            nextSlide();
+        }
+
+        function updateSlideUI() {
+            const data = tpoDataNew[currentTPOKey];
+            if (!data) return;
+            const imgEl = document.getElementById('tpoSlideshowImg');
+            const counterEl = document.getElementById('tpoSlideCounter');
+
+            if (imgEl) {
+                imgEl.style.opacity = '0.3';
+                setTimeout(() => {
+                    imgEl.src = data.images[currentImageIndex];
+                    imgEl.style.opacity = '1';
+                }, 120);
+            }
+
+            if (counterEl) {
+                const numStr = (currentImageIndex + 1).toString().padStart(2, '0');
+                counterEl.innerText = `${numStr} / 10`;
+            }
+
+            // Update Dots styling
+            data.images.forEach((_, idx) => {
+                const dot = document.getElementById(`tpoDot-${idx}`);
+                if (dot) {
+                    if (idx === currentImageIndex) {
+                        dot.className = "w-5 h-2 rounded-full transition-all bg-red-600";
+                    } else {
+                        dot.className = "w-2 h-2 rounded-full transition-all bg-stone-300 hover:bg-stone-400";
+                    }
+                }
+            });
+        }
+
+        // Product Carousel Horizontal Scroll
+        function scrollProductCarousel(direction) {
+            const container = document.getElementById('productCarousel');
+            if (container) {
+                // Scroll width equal to one card (280px)
+                const scrollAmount = direction * 280;
+                container.scrollBy({ left: scrollAmount, behavior: 'smooth' });
+            }
+        }
+
+        // Review Pagination Engine (1 through 10)
+        function changeReviewPage(page) {
+            if (page < 1 || page > 10) return;
+            currentReviewPage = page;
+            renderReviewPage();
+        }
+        // Review Pagination Engine (Render enlarged cards)
+        function renderReviewPage() {
+            const grid = document.getElementById('reviewsGrid');
+            const pageData = reviewsDatabase[currentReviewPage - 1] || reviewsDatabase[0];
+
+            grid.innerHTML = pageData.map(item => `
+                <div class="bg-white border border-stone-200 p-6 space-y-4 shadow-sm hover:border-stone-400 transition-all rounded-sm">
+                    <div class="flex items-center space-x-4">
+                        <img src="${item.img}" alt="Review User" class="w-20 h-20 sm:w-24 sm:h-24 object-cover border border-stone-200 flex-shrink-0">
+                        <div class="overflow-hidden space-y-1">
+                            <span class="bg-stone-100 text-stone-800 text-xs font-bold px-2.5 py-1 inline-block">${item.tag}</span>
+                            <div class="flex text-amber-400 text-xs pt-1">
+                                <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                            </div>
+                            <span class="text-sm sm:text-base font-bold text-stone-900 block truncate pt-0.5">${item.name}</span>
+                        </div>
+                    </div>
+                    <p class="text-sm sm:text-base text-stone-700 leading-relaxed font-normal pt-1 border-t border-stone-100">
+                        "${item.text}"
+                    </p>
+                </div>
+            `).join('');
+
+            // Render 1 to 10 Pagination buttons
+            const buttonsContainer = document.getElementById('paginationButtons');
+            buttonsContainer.innerHTML = Array.from({ length: 10 }, (_, i) => i + 1).map(num => `
+                <button onclick="changeReviewPage(${num})" class="w-8 h-8 font-mono text-xs font-medium border transition-all ${num === currentReviewPage ? 'bg-stone-900 text-white border-stone-900' : 'bg-white text-stone-600 border-stone-200 hover:border-stone-400'}">
+                    ${num}
+                </button>
+            `).join('');
+        }
+
+        // Shopping Cart Handler
+        let cartCount = 0;
+        function addToCart(productId) {
+            cartCount++;
+            const badge = document.getElementById('cartCountBadge');
+            if (badge) {
+                badge.innerText = cartCount;
+                badge.classList.remove('hidden');
+            }
+            showToast("🛒 상품이 장바구니에 담겼습니다.");
+        }
+
+        // Coupon Applicator
+        function applyMainInvitationCode() {
+            const input = document.getElementById('mainInviteInput');
+            const code = input ? input.value.trim().toUpperCase() : '';
+            if (code === 'WELCOME2030' || code.length >= 4) {
+                showToast("🎉 [WELCOME2030] 20% 입주 할인 쿠폰 및 웰컴 지원 팩이 등록되었습니다!");
+            } else {
+                showToast("유효한 초대장 코드를 입력해주세요.");
+            }
+        }
+
+        // Toast Messages
+        function showToast(msg) {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+            const toast = document.createElement('div');
+            toast.className = "toast-msg bg-stone-900 text-white px-4 py-3 rounded text-xs font-medium shadow-xl flex items-center gap-2 border border-stone-700 pointer-events-auto";
+            toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i><span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 2600);
+        }
+
+        function closeTopBanner() {
+            const banner = document.getElementById('topBanner');
+            if (banner) banner.style.display = 'none';
+        }
+
+        window.onload = function() {
+            switchTPO('date');
+            renderReviewPage();
+        };
+    </script>
+</body>
+</html>
